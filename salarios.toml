@@ -1,0 +1,95 @@
+# Faixas salariais de referência usadas na "pedida salarial".
+# Valores mensais. Cada faixa vale para vagas cujo título (ou descrição) tem uma das `palavras`.
+# contrato: "clt" ou "pj" (vagas no Brasil), "internacional" (remoto para empresa de fora) ou "estagio".
+# A pedida fica em `posicao_na_faixa` (config.toml), por padrão 60% do caminho entre o mínimo e o máximo.
+# Pesquisa feita em novembro e dezembro de 2026. Acrescente faixas novas com a fonte; sem faixa, o programa não chuta.
+
+[[faixa]]
+nome = "Bolsa de estágio, 6 h por dia, empresa privada"
+contrato = "estagio"
+palavras = ["estagio", "estagiario", "estagiaria", "intern", "internship"]
+moeda = "R$"
+min = 900
+max = 1500
+fonte = "anúncios de estágio de 6 h em empresas privadas; órgãos públicos pagam R$ 1.500 a 2.200. A bolsa costuma ser fixa"
+
+[[faixa]]
+nome = "Analista de dados de vendas / Sales Ops, júnior"
+contrato = "clt"
+palavras = ["sales ops", "sales operations", "revops", "revenue operations", "dados de vendas", "inteligencia comercial"]
+moeda = "R$"
+min = 4000
+max = 6500
+fonte = "Monitor do Mercado, 2026"
+
+[[faixa]]
+nome = "Analista de dados júnior"
+contrato = "clt"
+palavras = ["dados", "data", "bi", "business intelligence", "analytics"]
+moeda = "R$"
+min = 3000
+max = 5000
+fonte = "Somos Tera e Alura; BI júnior na Robert Half chega a R$ 5.600 a 9.000"
+
+[[faixa]]
+nome = "Customer success, implantação e suporte, júnior"
+contrato = "clt"
+palavras = ["customer success", "sucesso do cliente", "cs", "implantacao", "onboarding", "suporte", "support", "atendimento", "customer"]
+moeda = "R$"
+min = 2700
+max = 4000
+fonte = "Portal Salário/CAGED (média da ocupação R$ 4.096) e anúncios de SaaS com R$ 2.500 a 4.000"
+
+[[faixa]]
+nome = "Analista de logística / operações, pleno"
+contrato = "clt"
+palavras = ["logistica", "logistico", "logisticos", "logisticas", "supply chain", "operacoes", "operacional", "suprimentos"]
+moeda = "R$"
+min = 4000
+max = 5200
+fonte = "Gran Cursos; supply chain com média de R$ 4.239 e teto de R$ 7.119 no Portal Salário"
+
+[[faixa]]
+nome = "Assistente de projetos em ONG"
+contrato = "pj"
+palavras = ["projeto", "projetos", "project", "programa", "programas"]
+moeda = "R$"
+min = 4000
+max = 4500
+fonte = "Idealist"
+
+[[faixa]]
+nome = "Coordenação de logística remota para empresa de fora (América Latina)"
+contrato = "internacional"
+palavras = ["logistics", "logistica", "dispatch", "dispatcher", "supply chain", "fleet"]
+moeda = "US$"
+min = 1000
+max = 1500
+fonte = "anúncios com salário da HireHawk, Koin e StaffRight"
+
+[[faixa]]
+nome = "Suporte, onboarding e customer success de SaaS remoto (América Latina)"
+contrato = "internacional"
+palavras = ["support", "onboarding", "implementation", "customer success", "client success", "suporte"]
+moeda = "US$"
+min = 1500
+max = 2500
+fonte = "SuiteOp e Plane; suporte remoto no Brasil tem mediana de US$ 2.270/mês no Plane"
+
+[[faixa]]
+nome = "Operações remotas para empresa de fora (América Latina)"
+contrato = "internacional"
+palavras = ["operations", "operacoes", "ops", "operational", "coordinator", "assistant", "specialist"]
+moeda = "US$"
+min = 1000
+max = 2500
+fonte = "Plane (mediana de US$ 2.055/mês)"
+
+[[faixa]]
+nome = "Dados júnior remoto (América Latina, inclusive ONGs)"
+contrato = "internacional"
+palavras = ["data", "analyst", "analytics", "research"]
+moeda = "US$"
+min = 1000
+max = 2000
+fonte = "HireLATAM e Data Pop Alliance"

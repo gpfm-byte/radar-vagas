@@ -62,23 +62,3 @@ def filtrar(vagas: list[Vaga], cfg: dict, log=print) -> list[Vaga]:
     log(f"  Filtro: {len(out)} vagas ficaram (fora: {motivos['local']} por local, "
         f"{motivos['data']} por data, {motivos['senioridade']} por senioridade)")
     return out
-
-
-def pre_nota(v: Vaga, termos: list[str], ferramentas: list[str], pais: str) -> int:
-    """Nota 0-100 por palavra-chave. Grosseira de propósito: serve para ordenar."""
-    tit, desc = _norm(v.titulo), _norm(v.descricao)
-    nota = 0
-    if any(_norm(t) in tit for t in termos):
-        nota += 45
-    else:
-        palavras = {w for t in termos for w in _norm(t).split() if len(w) > 3}
-        nota += min(25, 8 * sum(w in tit for w in palavras))
-    nota += min(30, 6 * sum(_norm(f) in desc for f in ferramentas if f))
-    loc = _norm(v.local)
-    if _norm(pais) in loc or "brazil" in loc:
-        nota += 15
-    elif any(x in loc for x in ("latam", "latin", "south america", "americas")):
-        nota += 10
-    if v.descricao:
-        nota += 10
-    return min(100, nota)

@@ -1,7 +1,7 @@
 """Radar de Vagas.
 
 Uso:
-  python -m radar_vagas analisar [--curriculo NOME] [--sem-ia]
+  python -m radar_vagas analisar [--curriculo NOME]
   python -m radar_vagas servir
   python -m radar_vagas candidatos
 """
@@ -14,7 +14,8 @@ import sys
 from urllib.parse import quote
 
 from . import acompanhamento as acomp
-from . import config, curriculo, filtro, fontes, linkedin, relatorio
+from . import avaliacao, config, curriculo, filtro, fontes, linkedin, relatorio, salario
+from . import perfil as perfil_mod
 
 
 def log(msg: str) -> None:
@@ -57,91 +58,48 @@ def coletar(cfg: dict, termos: list[str]) -> tuple[list, list[str]]:
     return vagas, usadas
 
 
-def analisar(cfg: dict, cand: curriculo.Candidato, sem_ia: bool) -> None:
+def analisar(cfg: dict, cand: curriculo.Candidato) -> None:
     pasta = config.SAIDA / cand.slug
     pasta.mkdir(parents=True, exist_ok=True)
     log(f"\n=== {cand.slug} ({', '.join(p.name for p in cand.arquivos)}) ===")
-    usar_ia = cfg["ia"]["usar_ia"] and not sem_ia
-    cli = None
 
-    # 1. Perfil
-    arq_perfil = pasta / "perfil.json"
-    perfil = json.loads(arq_perfil.read_text(encoding="utf-8")) if arq_perfil.exists() else {}
-    if usar_ia and perfil.get("_assinatura") != cand.assinatura:
-        from . import ia
-        cli = ia.cliente()
-        log("1. Lendo o currículo com o Claude...")
-        perfil = ia.extrair_perfil(cli, cfg, cand).model_dump()
-        perfil["_assinatura"] = cand.assinatura
-        arq_perfil.write_text(json.dumps(perfil, ensure_ascii=False, indent=1), encoding="utf-8")
-    elif not perfil:
-        perfil = {"nome": cand.slug, "resumo": "", "termos_busca": [], "cargos_alvo": [], "ferramentas": []}
-    termos = list(dict.fromkeys((perfil.get("termos_busca") or []) + cfg["busca"]["termos_extras"]))
-    termos = termos[: cfg["busca"]["max_termos"]]
+    # 1. Perfil, lido do currículo por regras
+    log("1. Lendo o currículo...")
+    perfil = perfil_mod.extrair(cand, cfg)
+    (pasta / "perfil.json").write_text(json.dumps(perfil, ensure_ascii=False, indent=1), encoding="utf-8")
+    termos = perfil["termos_busca"][: cfg["busca"]["max_termos"]]
     if not termos:
-        log("Sem termos de busca. No modo sem IA, preencha busca.termos_extras em config.toml.")
+        log("   Não achei a área do currículo. Escreva os cargos que você quer em busca.termos_extras no config.toml.")
         return
-    log(f"   Perfil: {perfil.get('nome')} · termos: {', '.join(termos)}")
+    log(f"   {perfil['nome']} · {perfil['resumo']}")
+    log(f"   Idiomas: {', '.join(perfil['idiomas']) or '-'} · Ferramentas: {', '.join(perfil['ferramentas']) or '-'}")
+    log(f"   Termos de busca: {', '.join(termos)}")
 
     # 2. Coleta e filtro
-    log("2. Buscando vagas...")
+    log("2. Buscando vagas nos portais...")
     vagas, usadas = coletar(cfg, termos)
     vagas = filtro.filtrar(filtro.deduplicar(vagas), cfg, log)
-    ferramentas = perfil.get("ferramentas") or []
+    pais = cfg["busca"]["pais"]
+    # Nota prévia (só título e local) decide de quais vagas do LinkedIn vale buscar a descrição completa
     for v in vagas:
-        v._pre = filtro.pre_nota(v, termos + (perfil.get("cargos_alvo") or []), ferramentas, cfg["busca"]["pais"])
+        v._pre = avaliacao.nota(avaliacao.sinais(v, perfil, pais))
     vagas.sort(key=lambda v: (v.fonte == "links.txt", v._pre), reverse=True)
     if cfg["fontes"]["linkedin"]:
         linkedin.completar_descricoes(vagas, cfg["fontes"]["linkedin_descricoes"], log)
 
-    # 3. Avaliação
-    cache_arq = pasta / "avaliacoes.json"
-    try:
-        cache = json.loads(cache_arq.read_text(encoding="utf-8")) if cache_arq.exists() else {}
-    except ValueError:
-        cache = {}
-    assin = perfil.get("_assinatura", "")
-    com_desc = {v.chave for v in vagas if v.descricao}
-    # Reavalia quem foi avaliada só pelo título e agora tem descrição
-    avaliacoes = {k: a for k, a in cache.items()
-                  if a.get("_perfil") == assin and (a.get("_tinha_descricao", True) or k not in com_desc)}
-    if usar_ia:
-        from . import ia
-        cli = cli or ia.cliente()
-        limite = cfg["ia"]["max_vagas_analisadas"]
-        pendentes = [v for v in vagas if v.chave not in avaliacoes and v.aberta != "Encerrada"][:limite]
-        log(f"3. Avaliando {len(pendentes)} vagas novas com o Claude ({len(avaliacoes)} já avaliadas antes)...")
-        versoes = [f"{p.name} ({curriculo.idioma_provavel(p)})" for p in cand.arquivos]
-
-        def guardar_lote(novas: dict) -> None:  # cada lote pago vai para o disco na hora
-            for k, a in novas.items():
-                a["_perfil"], a["_tinha_descricao"] = assin, k in com_desc
-            avaliacoes.update(novas)
-            cache.update(novas)
-            tmp = cache_arq.with_suffix(".tmp")
-            tmp.write_text(json.dumps(cache, ensure_ascii=False, indent=1), encoding="utf-8")
-            tmp.replace(cache_arq)
-
-        try:
-            ia.avaliar(cli, cfg, perfil_obj(perfil), versoes, pendentes, log, ao_terminar_lote=guardar_lote)
-        except ia.ErroIA as e:
-            log(f"   IA indisponível: {e}\n   As vagas sem avaliação ficam com a nota por palavra-chave.")
-    else:
-        log("3. Modo sem IA: nota por palavra-chave.")
-
-    campos_ia = ("nota", "porque", "lacunas", "aceita_candidato", "pedida_salarial", "base_pedida",
-                 "curriculo_recomendado")
+    # 3. Nota e pedida salarial
+    log("3. Calculando nota e pedida salarial...")
+    versoes = [(p.name, curriculo.idioma_provavel(p)) for p in cand.arquivos]
+    pos = float(cfg["salario"]["posicao_na_faixa"])
     resultados = []
     for v in vagas:
+        s = avaliacao.sinais(v, perfil, pais)
         d = v.para_dict()
-        a = avaliacoes.get(v.chave)
-        if a:
-            d.update({k: a.get(k, "") for k in campos_ia})
-            d["salario"] = d["salario"] or a.get("salario_informado", "")
-            d["origem_nota"] = "IA"
-        else:
-            d["nota"], d["origem_nota"] = v._pre, "palavra-chave"
-            d["porque"] = "Nota por palavra-chave (sem avaliação da IA)."
+        d["nota"] = avaliacao.nota(s)
+        d["porque"], d["lacunas"] = avaliacao.explicar(s)
+        d["aceita_candidato"] = avaliacao.aceita(s, v.local)
+        d["curriculo_recomendado"] = avaliacao.curriculo_para(s, versoes)
+        d["pedida_salarial"], d["base_pedida"] = salario.pedida(v, s, pos)
         resultados.append(d)
 
     # 4. Relatório (o que foi mudado direto no Excel entra no acompanhamento antes)
@@ -179,19 +137,13 @@ def analisar(cfg: dict, cand: curriculo.Candidato, sem_ia: bool) -> None:
         f"ou rode `servir` para usar o painel.")
 
 
-def perfil_obj(perfil: dict):
-    from .modelos import Perfil
-    return Perfil(**{k: v for k, v in perfil.items() if not k.startswith("_")})
-
-
 def main(argv=None) -> int:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
-    ap = argparse.ArgumentParser(prog="radar_vagas", description="Radar de vagas guiado pelo currículo")
+    ap = argparse.ArgumentParser(prog="radar_vagas", description="Radar de vagas guiado pelo currículo (sem IA)")
     sub = ap.add_subparsers(dest="cmd", required=True)
     a = sub.add_parser("analisar", help="busca e avalia vagas para cada currículo")
     a.add_argument("--curriculo", help="só este candidato (nome da pasta ou do arquivo)")
-    a.add_argument("--sem-ia", action="store_true", help="não usa o Claude (gratuito, menos preciso)")
     sub.add_parser("servir", help="abre o painel na rede local")
     sub.add_parser("candidatos", help="lista os currículos encontrados")
     args = ap.parse_args(argv)
@@ -214,14 +166,7 @@ def main(argv=None) -> int:
               "ou numa subpasta com o nome da pessoa.")
         return 1
     for c in cands:
-        try:
-            analisar(cfg, c, args.sem_ia)
-        except Exception as e:
-            from . import ia
-            if isinstance(e, ia.ErroIA):
-                print(f"Erro na IA: {e}")
-                return 2
-            raise
+        analisar(cfg, c)
     return 0
 
 

@@ -57,9 +57,6 @@ details>*:not(summary){margin-top:0}
 .note{background:var(--pn);border-left:4px solid var(--red);padding:12px 16px;margin:20px 0 0;font-size:15px}
 ol.steps{padding-left:22px}ol.steps li{margin:8px 0}
 #hist{padding-left:20px}#hist li{margin:4px 0}
-.so{display:flex;gap:8px;margin:20px 0 4px}.so .on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.cmd{display:flex;gap:8px;align-items:center;margin:8px 0;background:var(--pn);padding:6px 6px 6px 14px;border-radius:4px}.cmd code{flex:1;font-size:15px}.cmd button{min-height:36px;padding:6px 12px;font-size:14px;background:var(--bg)}
-.guia .steps li{margin:14px 0}.guia .mut{display:block;margin-top:4px}
 footer{padding-block:28px 56px;font-size:14px;color:var(--mut)}
 a{color:var(--sl)}
 @media(max-width:600px){header,main,footer{padding-inline:16px}section{padding:28px 0}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--ln)}.stack td{display:flow-root;border:0;padding:4px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}.stack td:first-child{box-shadow:none!important}.stack tr.Candidatou,.stack tr.Em-processo{box-shadow:inset 4px 0 var(--sl);padding-left:12px}.stack tr.Entrevista,.stack tr.Proposta{box-shadow:inset 4px 0 var(--ok);padding-left:12px}}
@@ -72,7 +69,7 @@ a{color:var(--sl)}
 <span class="tab">Radar de vagas</span>
 <h1>Seu currículo vira uma busca de emprego organizada</h1>
 <p class="lead">Envie o currículo. O Claude monta seu perfil, procura vagas abertas que combinam com ele, dá uma nota a cada uma e sugere quanto pedir de salário. Você acompanha cada candidatura aqui.</p>
-<nav class="scroll"><a href="#curriculo">1. Currículo</a><a href="#vagas">2. Vagas</a><a href="#acompanhar">3. Minhas candidaturas</a><a href="#programa">Programa para Mac e Windows</a></nav>
+<nav class="scroll"><a href="#curriculo">1. Currículo</a><a href="#vagas">2. Vagas</a><a href="#acompanhar">3. Minhas candidaturas</a></nav>
 </header>
 <main>
 <div id="aviso" class="note" hidden></div>
@@ -127,34 +124,6 @@ a{color:var(--sl)}
 <ul id="hist" class="mut"></ul>
 </section>
 
-<section id="programa">
-<h2>Programa completo no seu computador</h2>
-<p>Esta página roda dentro do Claude e não instala nada. O programa completo coleta muito mais vagas sozinho (LinkedIn, Remotive, Himalayas, Jobicy e sites das empresas), avalia dezenas de vagas por vez e monta um painel que abre também no celular. O código está em <a href="https://github.com/gpfm-byte/radar-vagas">github.com/gpfm-byte/radar-vagas</a>.</p>
-<div class="so" role="tablist"><button type="button" class="lin on" data-so="mac" role="tab" aria-selected="true">Mac</button><button type="button" class="lin" data-so="win" role="tab" aria-selected="false">Windows</button></div>
-<div id="guia-mac" class="guia">
-<ol class="steps">
-<li><b>Instale o Python 3.11 ou mais novo.</b> Baixe o instalador para macOS em <a href="https://www.python.org/downloads/">python.org/downloads</a> e siga as telas. O Python que vem com o Mac é antigo demais.</li>
-<li><b>Baixe o programa.</b> Em <a href="https://github.com/gpfm-byte/radar-vagas">github.com/gpfm-byte/radar-vagas</a>, clique em <i>Code → Download ZIP</i>. Abra o ZIP e mova a pasta <code>radar-vagas-main</code> para <i>Documentos</i>.</li>
-<li><b>Abra o Terminal</b> (Cmd + Espaço, digite "Terminal" e aperte Enter) e entre na pasta do programa:<div class="cmd"><code>cd ~/Documents/radar-vagas-main</code><button type="button" class="lin cp">Copiar</button></div><span class="mut">Se você guardou em outro lugar, digite <code>cd </code> com espaço e arraste a pasta para a janela do Terminal.</span></li>
-<li><b>Instale:</b><div class="cmd"><code>bash instalar.sh</code><button type="button" class="lin cp">Copiar</button></div></li>
-<li><b>Coloque seu currículo</b> (PDF, DOCX ou TXT) na pasta <code>curriculos</code>, dentro da pasta do programa.</li>
-<li><b>Ligue o acesso ao Claude.</b> O programa usa a API do Claude, cobrada por uso numa conta do <a href="https://platform.claude.com">Claude Console</a>, separada da assinatura do claude.ai. Com o <a href="https://brew.sh">Homebrew</a> instalado:<div class="cmd"><code>brew install anthropics/tap/ant && ant auth login</code><button type="button" class="lin cp">Copiar</button></div><span class="mut">Uma aba do navegador abre para você entrar no Console e aprovar. Sem Homebrew, siga <a href="https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart">o guia da CLI</a>. Se você também usa o Claude Code e ele avisar que o login dele expirou, rode <code>/login</code> nele antes de continuar, senão ele pode passar a usar este login e cobrar o Console.</span></li>
-<li><b>Busque as vagas:</b><div class="cmd"><code>bash analisar.sh</code><button type="button" class="lin cp">Copiar</button></div><span class="mut">A primeira vez leva de 5 a 15 minutos. Sem conta no Console, rode <code>bash analisar.sh --sem-ia</code>: a nota sai por palavra-chave e sem pedida salarial.</span></li>
-<li><b>Abra o painel:</b><div class="cmd"><code>bash servir.sh</code><button type="button" class="lin cp">Copiar</button></div><span class="mut">Abra <code>http://localhost:8765</code> no navegador. Se o Mac perguntar se o Python pode aceitar conexões, permita: assim o painel abre no celular pelo link com senha que aparece no Terminal. Para o painel ligar sozinho quando você entrar no Mac, rode <code>bash servir_ao_iniciar.sh</code> uma vez.</span></li>
-</ol>
-</div>
-<div id="guia-win" class="guia" hidden>
-<ol class="steps">
-<li><b>Instale o Python 3.11 ou mais novo</b> em <a href="https://www.python.org/downloads/">python.org/downloads</a>. Na primeira tela do instalador, marque <i>Add python.exe to PATH</i>.</li>
-<li><b>Baixe o programa</b> em <a href="https://github.com/gpfm-byte/radar-vagas">github.com/gpfm-byte/radar-vagas</a> (<i>Code → Download ZIP</i>) e descompacte em <i>Documentos</i>.</li>
-<li><b>Dê dois cliques em <code>instalar.bat</code>.</b></li>
-<li><b>Coloque seu currículo</b> na pasta <code>curriculos</code>.</li>
-<li><b>Ligue o acesso ao Claude</b> com <code>ant auth login</code> (instale a CLI pelo <a href="https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart">guia da CLI</a>) ou com uma chave de API do <a href="https://platform.claude.com">Claude Console</a>. O README do projeto explica as duas opções.</li>
-<li><b>Dê dois cliques em <code>analisar.bat</code></b> e depois em <code>servir.bat</code>. Abra <code>http://localhost:8765</code>. Quando o Windows perguntar sobre o firewall, permita em <i>Redes privadas</i>.</li>
-</ol>
-</div>
-<p class="mut">Seu progresso fica na pasta <code>saida</code> do programa. Para levar para outro computador, copie essa pasta junto.</p>
-</section>
 </main>
 <footer>Notas, pedidas salariais e faixas de mercado são estimativas do Claude a partir do anúncio e do currículo. Confira o anúncio original antes de se candidatar ou negociar.</footer>
 
@@ -394,15 +363,6 @@ document.addEventListener("click",e=>{
   else if(b.dataset.cand){const v=pick(b.dataset.cand);if(v){guardar(v,"Candidatou");if(b.closest("#avRes"))$("avRes").innerHTML=cartao(v)}}
   else if(b.dataset.del){const id=b.dataset.del;delete st.vagas[id];render();apagar("lists/vagas/"+id)}
 });
-document.querySelectorAll(".so button").forEach(b=>b.addEventListener("click",()=>{
-  document.querySelectorAll(".so button").forEach(x=>{const on=x===b;x.classList.toggle("on",on);x.setAttribute("aria-selected",on)});
-  $("guia-mac").hidden=b.dataset.so!=="mac";$("guia-win").hidden=b.dataset.so!=="win";
-}));
-document.querySelectorAll(".cp").forEach(b=>b.addEventListener("click",async()=>{
-  try{await navigator.clipboard.writeText(b.previousElementSibling.textContent);b.textContent="Copiado"}catch{b.textContent="Selecione e copie"}
-  setTimeout(()=>b.textContent="Copiar",1800);
-}));
-if(/Win/.test(navigator.platform||""))document.querySelector('.so [data-so="win"]').click();
 $("tab").addEventListener("change",e=>{const el=e.target;if(el.dataset.id)mudar(el.dataset.id,el.dataset.c,el.value)});
 $("btNova").addEventListener("click",()=>{
   const t=$("nvTitulo").value.trim();if(!t)return;

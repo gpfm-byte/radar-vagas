@@ -50,7 +50,7 @@ COLUNAS = [  # (título, chave, largura)
     ("Aceita quem mora no país", "aceita_candidato", 12), ("Aberta", "aberta", 10), ("Status", "status", 13), ("Candidatou em", "data_candidatura", 12),
     ("Por quê", "porque", 60), ("Lacunas", "lacunas", 40), ("Salário informado", "salario", 22),
     ("Pedida salarial", "pedida_salarial", 24), ("Base da pedida", "base_pedida", 45),
-    ("Currículo recomendado", "curriculo_recomendado", 14), ("Origem da nota", "origem_nota", 14),
+    ("Currículo recomendado", "curriculo_recomendado", 14),
     ("Fonte", "fonte", 11), ("Publicada", "publicada", 11), ("Link", "url", 40), ("Observações", "obs", 40),
     ("Chave", "chave", 18),
 ]
@@ -89,7 +89,7 @@ def montar_linhas(resultados: list[dict], acomp: dict) -> list[dict]:
             linhas.append({"chave": chave, "titulo": reg.get("titulo", ""), "empresa": reg.get("empresa", ""),
                            "url": reg.get("url", ""), "fonte": reg.get("fonte", ""), "aberta": "Verificar",
                            "status": reg.get("status", "Nova"), "data_candidatura": reg.get("data_candidatura", ""),
-                           "obs": reg.get("obs", ""), "nota": "", "origem_nota": "",
+                           "obs": reg.get("obs", ""), "nota": "",
                            "porque": "Vaga acompanhada que não apareceu na última busca."})
     ordem = {"Entrevista": 0, "Proposta": 0, "Em processo": 0, "Nova": 1, "Candidatou": 2,
              "Recusada": 4, "Sem interesse": 4}
@@ -268,7 +268,7 @@ def salvar_html(linhas: list[dict], destino: Path, perfil: dict, cfg: dict, curr
 <table id="hist"><thead><tr><th>Quando</th><th>Vaga</th><th>Empresa</th><th>Mudança</th></tr></thead><tbody></tbody></table>
 <h2>Currículos e arquivos</h2><div class="lk">{cvs}<a class="btn alt" href="vagas.xlsx" download>Planilha (Excel)</a><a class="btn alt" href="vagas.csv" download>CSV</a></div>
 <h2>Melhores apostas ({len(top)})</h2>
-<div class="sub">Vagas novas e abertas com nota 70 ou mais. Nota, pedida salarial e faixa de mercado são estimativas da IA a partir do anúncio e do currículo: confira antes de usar.</div>
+<div class="sub">Vagas novas e abertas com nota 70 ou mais. O programa calcula a nota comparando o anúncio com o seu currículo (cargo, área, ferramentas, anos de experiência, idiomas e local) e tira a pedida salarial da tabela salarios.toml. Confira o anúncio antes de usar.</div>
 <div class="grid">{cards}</div>
 <h2>Buscar no LinkedIn</h2>
 <div class="sub">Buscas prontas com os cargos do seu perfil, em {E(pais)}, remoto, últimos 7 dias. Na página, clique em "Ativar alerta" para receber vagas novas por e-mail.</div>

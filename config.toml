@@ -1,14 +1,14 @@
 # Configuração do Radar de Vagas
 # Edite à vontade. Linhas com # são comentários.
 
-[ia]
-# true: o Claude lê o currículo, dá nota a cada vaga e sugere pedida salarial.
-# false: só busca por palavra-chave (gratuito, menos preciso). Também dá para usar --sem-ia.
-usar_ia = true
-modelo = "claude-opus-5-5"
-esforco = "medium"            # low, medium, high, xhigh, max (mais alto = mais caro)
-vagas_por_lote = 8            # vagas avaliadas por chamada
-max_vagas_analisadas = 60     # limite por execução, para controlar o custo
+[perfil]
+# O programa lê o currículo sozinho. Use estes campos para corrigir o que ele não achou.
+ferramentas_extras = []       # ex.: ["SQL", "HubSpot"]
+anos_experiencia = -1         # -1 = calcula pelo currículo; ou escreva o número de anos
+
+[salario]
+# A pedida salarial sai das faixas de mercado em salarios.toml (edite ou acrescente faixas lá).
+posicao_na_faixa = 0.6        # 0 = piso da faixa, 1 = teto; 0.6 = um pouco acima do meio
 
 [busca]
 pais = "Brasil"
@@ -17,7 +17,7 @@ locais_aceitos = [
   "brazil", "brasil", "latam", "latin america", "america latina", "américa latina",
   "south america", "americas", "worldwide", "anywhere", "global",
 ]
-termos_extras = []            # termos de busca além dos que saem do currículo
+termos_extras = []            # cargos que você quer, ex.: ["analista de dados", "customer success"]; entram antes dos do currículo
 termos_excluir = ["senior", "sênior", "sr.", "lead", "principal", "staff", "director", "diretor", "head of", "manager iii"]
 dias_max = 30                 # ignora vagas publicadas há mais tempo
 max_termos = 8                # quantos termos de busca usar por fonte

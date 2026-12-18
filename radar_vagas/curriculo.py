@@ -5,7 +5,6 @@ por exemplo em português, inglês e espanhol) ou um arquivo solto em curriculos
 """
 from __future__ import annotations
 
-import base64
 import hashlib
 import re
 import unicodedata
@@ -71,15 +70,6 @@ def texto(caminho: Path) -> str:
             return ""
         return "\n".join(page.extract_text() or "" for page in PdfReader(str(caminho)).pages)
     return caminho.read_text(encoding="utf-8", errors="ignore")
-
-
-def bloco_para_claude(caminho: Path) -> dict:
-    """Bloco de conteúdo da API: PDF vai inteiro como documento; o resto vai como texto."""
-    if caminho.suffix.lower() == ".pdf":
-        dados = base64.standard_b64encode(caminho.read_bytes()).decode()
-        return {"type": "document", "source": {"type": "base64", "media_type": "application/pdf", "data": dados},
-                "title": caminho.name}
-    return {"type": "text", "text": f"Currículo ({caminho.name}):\n\n{texto(caminho)}"}
 
 
 def idioma_provavel(caminho: Path) -> str:
