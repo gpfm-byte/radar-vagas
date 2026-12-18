@@ -93,10 +93,10 @@ a{color:var(--sl)}
 <h2>2. Vagas</h2>
 <p class="mut" id="vagasInfo">Leia o currículo primeiro para liberar a busca.</p>
 <div class="row"><button id="btBuscar" disabled>Buscar vagas abertas na web</button><span id="stBusca" class="mut"></span></div>
-<h3 id="topoTit" hidden>Melhores apostas</h3>
-<p class="mut" id="topoInfo" hidden>Vagas com nota 70 ou mais em que você ainda não se candidatou, da maior para a menor nota. Verde a partir de 80, laranja a partir de 70.</p>
+<h3 id="topoTit" hidden>Vagas compatíveis</h3>
+<p class="mut" id="topoInfo" hidden>Todas as vagas com nota acima de 50, da maior para a menor, incluindo as que você já salvou ou em que já se candidatou. Verde a partir de 80, laranja a partir de 70, âmbar acima de 50.</p>
 <div class="cards" id="resultados"></div>
-<details id="outrasBox" hidden><summary id="outrasTit">Outras vagas encontradas</summary><div class="cards" id="outras"></div></details>
+<details id="outrasBox" hidden><summary id="outrasTit">Vagas com nota 50 ou menos</summary><div class="cards" id="outras"></div></details>
 <div id="links"></div>
 <details><summary>Avaliar uma vaga que você encontrou</summary>
 <p class="mut">Cole o texto do anúncio, porque o Claude não consegue abrir links. A vaga avaliada entra no ranking acima.</p>
@@ -249,10 +249,10 @@ PERFIL:
 ${JSON.stringify(p)}
 
 Devolva SOMENTE um objeto JSON: {"vagas":[{"titulo":"","empresa":"","local":"","modelo":"remoto|híbrido|presencial","url":"link da página da vaga","fonte":"site onde achou","publicada":"data se souber","nota":0,"porque":"uma frase: o que bate e o que falta","lacunas":"","salario_informado":"faixa do anúncio, vazio se não houver","pedida_salarial":"se o anúncio não informar: valor único com moeda, período e regime (ex.: R$ 4.500/mês CLT)","base_pedida":"faixa de mercado estimada, dizendo que é estimativa"}]}
-Regras: até 12 vagas, ordenadas pela nota (0 a 100, compatibilidade real). Inclua só vagas cuja página você encontrou de fato, com o link dessa página. Não invente vagas, empresas, links nem salários de anúncio. Responda em português do Brasil.`;
+Regras: até 25 vagas, ordenadas pela nota (0 a 100, compatibilidade real). Inclua só vagas cuja página você encontrou de fato, com o link dessa página. Não invente vagas, empresas, links nem salários de anúncio. Responda em português do Brasil.`;
   try{
     const r=await st.sample.json(prompt,{webSearch:true,modelTier:"complex"});
-    const vs=(r?.vagas||[]).filter(v=>v&&v.titulo).slice(0,15);
+    const vs=(r?.vagas||[]).filter(v=>v&&v.titulo).slice(0,30);
     const novas=vs.map(v=>({...v,id:idDe(https(v.url)||v.titulo+"|"+v.empresa),quando:hoje()}));
     st.busca=[...novas,...st.busca.filter(x=>x.fonte==="Avaliada por você"&&!novas.some(n=>n.id===x.id))];
     await salvar("busca",{itens:st.busca,quando:agora()});
@@ -329,13 +329,12 @@ function render(){
    ${p.idiomas?.length?`<p class="mut">Idiomas: ${esc(p.idiomas.join(", "))}</p>`:""}${p.pretensao_referencia?`<p class="ped">Referência salarial: ${esc(p.pretensao_referencia)}</p>`:""}`
    :`<h2>Seu perfil</h2><p class="mut">O perfil aparece aqui depois que o Claude ler o currículo.</p>`;
   $("links").innerHTML=linksProntos();
-  const pend=v=>!st.vagas[v.id]||st.vagas[v.id].status==="Nova";
   const ord=[...st.busca].sort((a,b)=>(Number(b.nota)||0)-(Number(a.nota)||0));
-  const top=ord.filter(v=>(Number(v.nota)||0)>=70&&pend(v)),resto=ord.filter(v=>!top.includes(v));
+  const top=ord.filter(v=>(Number(v.nota)||0)>50),resto=ord.filter(v=>(Number(v.nota)||0)<=50);
   $("topoTit").hidden=$("topoInfo").hidden=!st.busca.length;
-  $("topoTit").textContent=`Melhores apostas (${top.length})`;
-  $("resultados").innerHTML=top.map(cartao).join("")||(st.busca.length?'<p class="mut">Nenhuma vaga nova com nota 70 ou mais. Veja as outras abaixo.</p>':"");
-  $("outrasBox").hidden=!resto.length;$("outrasTit").textContent=`Outras vagas encontradas (${resto.length})`;
+  $("topoTit").textContent=`Vagas compatíveis (${top.length})`;
+  $("resultados").innerHTML=top.map(cartao).join("")||(st.busca.length?'<p class="mut">Nenhuma vaga com nota acima de 50. Veja as outras abaixo.</p>':"");
+  $("outrasBox").hidden=!resto.length;$("outrasTit").textContent=`Vagas com nota 50 ou menos (${resto.length})`;
   $("outras").innerHTML=resto.map(cartao).join("");
   const regs=Object.entries(st.vagas);
   const q=$("fq").value.toLowerCase(),fs=$("fs").value;
