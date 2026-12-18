@@ -23,7 +23,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
 from . import acompanhamento as acomp
 from .config import SAIDA
-from .relatorio import atualizar_xlsx
+from .relatorio import atualizar_xlsx, salvar_indice
 
 ROTA_API = re.compile(r"^/api/acompanhamento/([a-z0-9-]{1,80})$")
 PERMITIDO = re.compile(r"^/(index\.html)?$"
@@ -171,6 +171,8 @@ def ip_local() -> str:
 
 def servir(porta: int, rede_local: bool = True) -> None:
     SAIDA.mkdir(exist_ok=True)
+    if not (SAIDA / "index.html").exists():
+        salvar_indice(SAIDA)  # página inicial mesmo antes da primeira análise
     Manipulador.senha = senha()
     endereco = "0.0.0.0" if rede_local else "127.0.0.1"
     srv = ThreadingHTTPServer((endereco, porta), partial(Manipulador, directory=str(SAIDA)))

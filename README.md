@@ -25,7 +25,18 @@ Você coloca um currículo na pasta `curriculos/` e o programa busca vagas no Li
 
 Para o painel ligar sozinho sempre que você entrar no Windows, rode `servir_ao_iniciar.bat` uma vez. Para desfazer, use `parar_inicio_automatico.bat`.
 
-No Linux ou no Mac, rode `python3 -m venv .venv && .venv/bin/pip install -r requirements.txt`. Depois use `./analisar.sh` e `./servir.sh`.
+## Instalação no Mac (e no Linux)
+
+1. Instale o **Python 3.11 ou mais novo**: baixe o instalador para macOS em <https://www.python.org/downloads/>, ou rode `brew install python@3.12` se você usa o Homebrew. O `python3` que vem com o Mac costuma ser antigo demais.
+2. Baixe o projeto (**Code → Download ZIP**) e descompacte, por exemplo em `Documentos/radar-vagas`.
+3. Abra o **Terminal** (Cmd + Espaço, digite "Terminal"). Digite `cd ` com um espaço no fim, arraste a pasta do projeto para a janela e aperte Enter.
+4. Rode `bash instalar.sh`.
+5. Copie seu currículo para a pasta `curriculos` e configure o acesso ao Claude (próxima seção). No Mac, a CLI sai com `brew install anthropics/tap/ant`.
+6. Rode `bash analisar.sh` e depois `bash servir.sh`. Abra <http://localhost:8765>. Na primeira vez, o Mac pergunta se o Python pode aceitar conexões: permita, para o painel abrir no celular.
+
+Para o painel ligar sozinho quando você entrar no computador, rode `bash servir_ao_iniciar.sh` uma vez (no Mac ele usa o launchd; no Linux, o systemd). Para desfazer, use `bash parar_inicio_automatico.sh`.
+
+Os comandos aceitam as mesmas opções do Windows, por exemplo `bash analisar.sh --sem-ia`.
 
 ## Acesso ao Claude
 
@@ -45,7 +56,7 @@ Uma aba do navegador abre. Entre na sua conta do Console (ou crie uma) e aprove.
 setx ANTHROPIC_API_KEY "sua-chave-aqui"
 ```
 
-Feche e abra de novo o terminal depois do `setx`.
+Feche e abra de novo o terminal depois do `setx`. No Mac, acrescente a linha `export ANTHROPIC_API_KEY="sua-chave-aqui"` ao arquivo `~/.zshrc` e abra um Terminal novo.
 
 > **Se você usa o Claude Code no mesmo computador:** quando ele avisar que o `/login` dele vai expirar ou expirou, rode `/login` antes de continuar. Sem isso, o Claude Code pode passar a usar o login do `ant` sem perguntar, e aí a conversa vai para a organização do Console, que paga a conta.
 
