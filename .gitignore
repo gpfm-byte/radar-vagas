@@ -1,0 +1,11 @@
+# Ambiente
+.venv/
+__pycache__/
+*.pyc
+.env
+
+# Dados pessoais: currículos, resultados e acompanhamento NÃO vão para o GitHub
+curriculos/*
+!curriculos/LEIA-ME.txt
+saida/
+links.txt

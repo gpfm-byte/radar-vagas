@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Radar de vagas</title>
+<meta name="claude:search" content="Radar de vagas: a pessoa envia o currículo, o Claude monta o perfil, procura vagas abertas na web e dá uma nota de compatibilidade com pedida salarial. Um painel acompanha cada candidatura por status, data e anotação. Parece um rastreador de busca de emprego com tabela e contadores.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10191e);--ink:light-dark(#121212,#eef2f4);--mut:light-dark(#555,#a9b6bd);--red:light-dark(#e3120b,#ff5a4f);--sl:light-dark(#2e6f8e,#7fb7d1);--pn:light-dark(#e3ecf0,#1a2a32);--ln:light-dark(#d5dde1,#2b3d46);--ok:light-dark(#1f7a55,#5fcf9c);--or:light-dark(#d9480f,#ff8a4c);--am:light-dark(#9a6b00,#e0b341);--gr:light-dark(#8a8f93,#7c8a91)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:24px}
+p,ul,ol{margin:0 0 12px}h3{font-size:18px;margin:28px 0 10px}
+header,main,footer{max-width:1240px;margin:0 auto;padding-inline:20px}
+header{padding-top:24px;border-top:6px solid var(--red)}
+.tab{display:inline-block;background:var(--red);color:#fff;font-weight:700;font-size:13px;padding:3px 10px}
+h1,h2{font-family:"Source Serif 4",Georgia,serif;font-weight:600;line-height:1.1}
+h1{font-size:clamp(32px,5vw,52px);margin:14px 0 12px}h2{font-size:clamp(24px,3vw,30px);margin:0 0 12px}
+.lead{font-size:18px;max-width:68ch;color:var(--mut);margin-bottom:20px}
+nav{display:flex;gap:4px;flex-wrap:nowrap;border-bottom:1px solid var(--ln);padding-bottom:8px}
+nav a{flex:none;color:var(--ink);text-decoration:none;font-weight:600;padding:8px 12px;border-radius:6px}nav a:hover{background:var(--pn)}
+section{padding:36px 0;border-bottom:1px solid var(--ln)}section:last-child{border-bottom:0}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--pn);padding:20px 22px;border-radius:4px}.panel>*:last-child{margin-bottom:0}
+.drop{display:block;border:2px dashed var(--sl);padding:28px 20px;text-align:center;border-radius:4px;cursor:pointer;background:var(--bg);margin-bottom:16px}
+.drop.on{border-color:var(--red)}
+label.lb{display:block;font-size:14px;color:var(--mut);margin-bottom:6px}
+textarea,input,select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--ln);border-radius:4px;padding:10px 12px;width:100%}
+textarea{min-height:140px;resize:vertical;display:block}
+button,.btn{font:inherit;font-weight:600;font-size:15px;min-height:44px;padding:10px 18px;border-radius:4px;border:0;background:var(--red);color:#fff;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}
+button.alt,.btn.alt{background:var(--sl)}button.lin{background:transparent;color:var(--ink);border:1px solid var(--ln)}
+button:disabled{opacity:.5;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--sl);outline-offset:2px}
+.row{display:flex;gap:10px 12px;flex-wrap:wrap;align-items:center;margin:16px 0}
+.mut{color:var(--mut);font-size:14px}.err{color:var(--red);font-weight:600}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}.chip{background:var(--bg);border:1px solid var(--ln);padding:3px 10px;border-radius:99px;font-size:14px}
+.lbl{font-weight:600;margin:14px 0 6px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:16px;margin:16px 0 0}
+.vg{background:var(--pn);padding:16px 18px;display:flex;flex-direction:column;gap:8px;border-radius:4px}
+.vg p{margin:0;font-size:15px}.vg ul{margin:0;padding-left:18px}
+.vh{display:flex;gap:14px;align-items:flex-start}.vh h3{margin:0 0 2px;font-size:17px;line-height:1.3}
+.nota{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:46px;height:46px;border:3px solid currentColor;border-radius:99px;font-weight:700;font-size:17px;background:var(--bg)}
+.n80{color:var(--ok)}.n70{color:var(--or)}.n50{color:var(--am)}.n0{color:var(--gr)}
+.ped{color:var(--ok);font-weight:600}
+.vg .acoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:6px}
+.kp{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));margin:16px 0 12px 1px}
+.kp div{border:1px solid var(--ln);margin:-1px 0 0 -1px;padding:12px 14px;font-size:14px}.kp b{display:block;font-family:"Source Serif 4",Georgia,serif;font-size:32px;line-height:1.15}
+table{border-collapse:collapse;width:100%;font-size:15px}th{text-align:left;border-bottom:2px solid var(--ink);padding:8px;font-size:14px;white-space:nowrap}
+td{border-bottom:1px solid var(--ln);padding:8px;vertical-align:middle}td select,td input{font-size:15px;padding:6px 8px}td select{min-width:130px}td input[type=date]{min-width:140px}
+tr.Candidatou td:first-child,tr.Em-processo td:first-child{box-shadow:inset 4px 0 var(--sl)}tr.Entrevista td:first-child,tr.Proposta td:first-child{box-shadow:inset 4px 0 var(--ok)}
+tr.Recusada,tr.Sem-interesse{color:var(--mut)}
+details{margin-top:20px;border-top:1px solid var(--ln)}summary{cursor:pointer;font-weight:600;padding:14px 0;min-height:44px}
+details>*:not(summary){margin-top:0}
+.note{background:var(--pn);border-left:4px solid var(--red);padding:12px 16px;margin:20px 0 0;font-size:15px}
+ol.steps{padding-left:22px}ol.steps li{margin:8px 0}
+#hist{padding-left:20px}#hist li{margin:4px 0}
+footer{padding-block:28px 56px;font-size:14px;color:var(--mut)}
+a{color:var(--sl)}
+@media(max-width:600px){header,main,footer{padding-inline:16px}section{padding:28px 0}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--ln)}.stack td{display:flow-root;border:0;padding:4px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header>
+<span class="tab">Radar de vagas</span>
+<h1>Seu currículo vira uma busca de emprego organizada</h1>
+<p class="lead">Envie o currículo. O Claude monta seu perfil, procura vagas abertas que combinam com ele, dá uma nota a cada uma e sugere quanto pedir de salário. Você acompanha cada candidatura aqui.</p>
+<nav class="scroll"><a href="#curriculo">1. Currículo</a><a href="#vagas">2. Vagas</a><a href="#acompanhar">3. Minhas candidaturas</a><a href="#programa">Programa para Windows</a></nav>
+</header>
+<main>
+<div id="aviso" class="note" hidden></div>
+
+<section id="curriculo">
+<div class="grid">
+<div>
+<h2>1. Currículo</h2>
+<label class="drop" id="drop" for="arq"><b>Solte aqui o PDF, DOCX ou TXT</b><br><span class="mut">ou clique para escolher o arquivo</span></label>
+<input type="file" id="arq" accept=".pdf,.docx,.txt,.md" hidden>
+<label class="lb" for="cvTexto">Ou cole o texto do currículo</label>
+<textarea id="cvTexto" placeholder="Cole aqui o texto do seu currículo"></textarea>
+<div class="row"><button id="btPerfil">Ler currículo com o Claude</button><span id="stPerfil" class="mut"></span></div>
+<p class="mut" style="margin:0">O texto do currículo vai só para o Claude, que monta o perfil. Na busca de vagas, o Claude recebe o perfil sem seu nome nem contatos.</p>
+</div>
+<div class="panel" id="perfilBox"><h2>Seu perfil</h2><p class="mut">O perfil aparece aqui depois que o Claude ler o currículo.</p></div>
+</div>
+</section>
+
+<section id="vagas">
+<h2>2. Vagas</h2>
+<p class="mut" id="vagasInfo">Leia o currículo primeiro para liberar a busca.</p>
+<div class="row"><button id="btBuscar" disabled>Buscar vagas abertas na web</button><span id="stBusca" class="mut"></span></div>
+<h3 id="topoTit" hidden>Melhores apostas</h3>
+<p class="mut" id="topoInfo" hidden>Vagas com nota 70 ou mais em que você ainda não se candidatou, da maior para a menor nota. Verde a partir de 80, laranja a partir de 70.</p>
+<div class="cards" id="resultados"></div>
+<details id="outrasBox" hidden><summary id="outrasTit">Outras vagas encontradas</summary><div class="cards" id="outras"></div></details>
+<div id="links"></div>
+<details><summary>Avaliar uma vaga que você encontrou</summary>
+<p class="mut">Cole o texto do anúncio, porque o Claude não consegue abrir links. A vaga avaliada entra no ranking acima.</p>
+<textarea id="avTexto" placeholder="Cole aqui o anúncio da vaga"></textarea>
+<input id="avUrl" placeholder="Link da vaga (opcional, https://...)" style="margin-top:10px">
+<div class="row"><button id="btAvaliar" class="alt" disabled>Avaliar esta vaga</button><span id="stAv" class="mut"></span></div>
+<div class="cards" id="avRes"></div>
+</details>
+</section>
+
+<section id="acompanhar">
+<h2>3. Minhas candidaturas</h2>
+<p class="mut" id="ondeSalva">Carregando suas candidaturas...</p>
+<div class="kp" id="kp"></div>
+<p class="mut" id="ritmo"></p>
+<div class="row"><input id="fq" placeholder="Filtrar por vaga ou empresa" aria-label="Filtrar" style="flex:1 1 240px;max-width:360px"><select id="fs" aria-label="Status" style="flex:0 1 220px"><option value="">Todos os status</option></select></div>
+<div class="scroll"><table class="stack" id="tab"><thead><tr><th>Vaga</th><th>Empresa</th><th>Status</th><th>Candidatou em</th><th>Anotação</th><th>Nota</th><th></th></tr></thead><tbody></tbody></table></div>
+<p class="mut" id="vazio">Nenhuma vaga salva ainda. Salve vagas da busca ou adicione uma abaixo.</p>
+<details><summary>Adicionar uma vaga à mão</summary>
+<div class="grid" style="gap:10px"><input id="nvTitulo" placeholder="Cargo" aria-label="Cargo"><input id="nvEmpresa" placeholder="Empresa" aria-label="Empresa"></div>
+<input id="nvUrl" placeholder="Link (https://...)" aria-label="Link" style="margin-top:10px">
+<div class="row"><button id="btNova" class="alt">Adicionar</button></div>
+</details>
+<h3>Histórico</h3>
+<ul id="hist" class="mut"></ul>
+</section>
+
+<section id="programa">
+<h2>Programa completo para Windows</h2>
+<p>Esta página roda dentro do Claude e não instala nada. O programa completo coleta muito mais vagas por conta própria (LinkedIn, Remotive, Himalayas, Jobicy e sites das empresas), avalia dezenas de vagas por vez e monta um painel na rede da sua casa.</p>
+<ol class="steps">
+<li>Instale o Python 3.11 ou mais novo em <a href="https://www.python.org/downloads/">python.org</a> e marque "Add python.exe to PATH".</li>
+<li>Baixe o projeto em <a href="https://github.com/gpfm-byte/radar-vagas">github.com/gpfm-byte/radar-vagas</a> (Code → Download ZIP) e descompacte.</li>
+<li>Rode <code>instalar.bat</code>, coloque o currículo na pasta <code>curriculos</code> e rode <code>analisar.bat</code>.</li>
+<li>Rode <code>servir.bat</code> e abra o endereço que aparecer. O README do projeto explica o acesso ao Claude e as configurações.</li>
+</ol>
+</section>
+</main>
+<footer>Notas, pedidas salariais e faixas de mercado são estimativas do Claude a partir do anúncio e do currículo. Confira o anúncio original antes de se candidatar ou negociar.</footer>
+
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+<script>
+{
+const STATUS=["Nova","Candidatou","Em processo","Entrevista","Proposta","Recusada","Sem interesse"];
+const LS="radar-vagas-v1";
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const https=u=>/^https:\/\/[^\s]+$/i.test(String(u||""))?String(u):"";
+const hoje=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const agora=()=>new Date().toLocaleString("sv-SE").slice(0,16);
+const idDe=s=>{let h=5381;for(const c of String(s).toLowerCase())h=((h<<5)+h+c.charCodeAt(0))>>>0;return "v"+h.toString(16)};
+
+const st={perfil:null,busca:[],vagas:{},db:null,base:null,local:true,sample:null,web:false};
+
+function lerLocal(){try{return JSON.parse(localStorage.getItem(LS)||"{}")}catch{return {}}}
+function gravarLocal(){try{localStorage.setItem(LS,JSON.stringify({perfil:st.perfil,busca:st.busca,vagas:st.vagas}))}catch{}}
+function aviso(txt){const a=$("aviso");a.hidden=!txt;a.textContent=txt||""}
+
+async function salvar(caminho,obj){
+  if(!st.local&&st.db){
+    try{await st.db.doc(st.base+caminho).set(obj);return}
+    catch(e){st.local=true;onde();aviso("Não foi possível salvar na sua conta Claude ("+(e.message||e.code||"erro")+"). A partir de agora, esta página guarda tudo só neste navegador.")}
+  }
+  gravarLocal();
+}
+async function apagar(caminho){if(!st.local&&st.db){try{await st.db.doc(st.base+caminho).delete();return}catch{st.local=true}}gravarLocal()}
+function onde(){$("ondeSalva").textContent=st.local?"Suas marcações ficam salvas só neste navegador. Em outro aparelho, a lista começa vazia.":"Suas marcações ficam salvas na sua conta Claude, numa área privada: nem o dono desta página consegue ver."}
+
+async function iniciar(){
+  const loc=lerLocal();
+  st.perfil=loc.perfil||null;st.busca=loc.busca||[];st.vagas=loc.vagas||{};
+  render();
+  const C=window.claude;
+  if(!C?.use){onde();return}
+  C.use("sample").then(async s=>{if(!s)return;st.sample=s;try{st.web=!!(await s.limits()).webSearch}catch{};liberar()});
+  const timer=setTimeout(()=>{onde()},10000);
+  try{
+    const [user,db]=await Promise.all([C.use("user"),C.use("db")]);
+    if(user&&db){
+      const id=await user.id();
+      st.db=db;st.base="data/users/"+id+"/";st.local=false;
+      const [p,b,vs]=await Promise.all([db.doc(st.base+"perfil").get(),db.doc(st.base+"busca").get(),db.collection(st.base+"lists/vagas").get()]);
+      clearTimeout(timer);
+      if(p.exists)st.perfil=p.data().perfil;
+      if(b.exists)st.busca=b.data().itens||[];
+      if(vs.docs.length){st.vagas={};vs.docs.forEach(d=>{st.vagas[d.id]={...d.data()}})}
+    }
+  }catch(e){st.local=true}
+  clearTimeout(timer);onde();render();
+}
+
+/* ---------- currículo ---------- */
+function carregarScript(src){return new Promise((ok,ko)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=()=>ko(new Error("não carregou "+src));document.head.appendChild(s)})}
+async function textoDoArquivo(f){
+  const nome=f.name.toLowerCase();
+  if(nome.endsWith(".pdf")){
+    if(!window.pdfjsLib){await carregarScript("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js");await carregarScript("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js")}
+    const pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;let out="";
+    for(let i=1;i<=pdf.numPages;i++){const c=await (await pdf.getPage(i)).getTextContent();out+=c.items.map(x=>x.str+(x.hasEOL?"\n":" ")).join("")+"\n"}
+    return out;
+  }
+  if(nome.endsWith(".docx")){
+    if(!window.mammoth)await carregarScript("https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js");
+    return (await mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()})).value;
+  }
+  return await f.text();
+}
+async function usarArquivo(f){
+  if(!f)return;$("stPerfil").textContent="Lendo "+f.name+"...";
+  try{const t=(await textoDoArquivo(f)).replace(/[ \t]+\n/g,"\n").trim();
+    if(t.length<200)throw new Error("o arquivo parece não ter texto selecionável (PDF escaneado?). Cole o texto no campo abaixo.");
+    $("cvTexto").value=t;$("stPerfil").textContent=f.name+" lido: "+t.length+" caracteres. Agora clique em Ler currículo.";
+  }catch(e){$("stPerfil").innerHTML='<span class="err">Não consegui ler: '+esc(e.message)+"</span>"}
+}
+
+function erroClaude(e){
+  if(e?.code==="not_granted")return "Você não liberou o uso do Claude nesta página.";
+  if(e?.code==="rate_limited")return "Seu limite de uso do Claude chegou ao máximo por agora. Tente de novo mais tarde.";
+  return "O Claude não respondeu ("+(e?.message||e?.code||"erro")+").";
+}
+
+async function lerPerfil(){
+  const cv=$("cvTexto").value.trim();
+  if(cv.length<200){$("stPerfil").innerHTML='<span class="err">Envie o arquivo ou cole o currículo inteiro.</span>';return}
+  if(!st.sample){$("stPerfil").innerHTML='<span class="err">Abra esta página dentro do Claude (claude.ai) para usar a leitura com IA.</span>';return}
+  const bt=$("btPerfil");bt.disabled=true;$("stPerfil").textContent="O Claude está lendo o currículo...";
+  const prompt=`Você analisa currículos para um radar pessoal de vagas. Leia o currículo abaixo e devolva SOMENTE um objeto JSON com estes campos:
+{"nome":"","resumo":"2 frases sobre o perfil","nivel":"estágio|júnior|pleno|sênior","anos_experiencia":0,"cidade":"","pais":"","idiomas":["idioma e nível"],"ferramentas":["ferramentas e competências técnicas citadas"],"areas":["áreas de atuação"],"cargos_alvo":["5 a 8 cargos que a pessoa tem chance real de conseguir, no nível dela, escritos como aparecem nos anúncios (em português e, se ela fala inglês, também em inglês)"],"pretensao_referencia":"faixa salarial mensal de mercado estimada para o nível dela no país, dizendo que é estimativa"}
+Não invente experiência, ferramentas nem idiomas que não estejam no currículo. Responda em português do Brasil.
+
+CURRÍCULO:
+${cv.slice(0,30000)}`;
+  try{
+    const p=await st.sample.json(prompt,{modelTier:"default"});
+    if(!p||!Array.isArray(p.cargos_alvo))throw new Error("resposta sem os campos esperados");
+    st.perfil=p;await salvar("perfil",{perfil:p,quando:agora()});
+    $("stPerfil").textContent="Perfil pronto.";render();liberar();location.hash="vagas";
+  }catch(e){$("stPerfil").innerHTML='<span class="err">'+esc(erroClaude(e))+"</span>"}
+  bt.disabled=false;
+}
+
+function perfilSemNome(){const p={...st.perfil};delete p.nome;return p}
+
+async function buscar(){
+  const bt=$("btBuscar");bt.disabled=true;$("stBusca").textContent="O Claude está procurando vagas na web. Isso leva de 1 a 3 minutos...";
+  const p=perfilSemNome();
+  const prompt=`Procure na web vagas de emprego ABERTAS, publicadas nos últimos 30 dias, para o perfil abaixo. Priorize: vagas remotas que aceitam quem mora em ${p.pais||"Brasil"}, e vagas presenciais ou híbridas em ${p.cidade||"cidades próximas"}. Busque no LinkedIn, Gupy, Greenhouse, Lever, Workable, sites de carreira das empresas e portais do país. Respeite o nível de senioridade do perfil.
+
+PERFIL:
+${JSON.stringify(p)}
+
+Devolva SOMENTE um objeto JSON: {"vagas":[{"titulo":"","empresa":"","local":"","modelo":"remoto|híbrido|presencial","url":"link da página da vaga","fonte":"site onde achou","publicada":"data se souber","nota":0,"porque":"uma frase: o que bate e o que falta","lacunas":"","salario_informado":"faixa do anúncio, vazio se não houver","pedida_salarial":"se o anúncio não informar: valor único com moeda, período e regime (ex.: R$ 4.500/mês CLT)","base_pedida":"faixa de mercado estimada, dizendo que é estimativa"}]}
+Regras: até 12 vagas, ordenadas pela nota (0 a 100, compatibilidade real). Inclua só vagas cuja página você encontrou de fato, com o link dessa página. Não invente vagas, empresas, links nem salários de anúncio. Responda em português do Brasil.`;
+  try{
+    const r=await st.sample.json(prompt,{webSearch:true,modelTier:"complex"});
+    const vs=(r?.vagas||[]).filter(v=>v&&v.titulo).slice(0,15);
+    const novas=vs.map(v=>({...v,id:idDe(https(v.url)||v.titulo+"|"+v.empresa),quando:hoje()}));
+    st.busca=[...novas,...st.busca.filter(x=>x.fonte==="Avaliada por você"&&!novas.some(n=>n.id===x.id))];
+    await salvar("busca",{itens:st.busca,quando:agora()});
+    $("stBusca").textContent=vs.length?vs.length+" vagas encontradas em "+new Date().toLocaleDateString("pt-BR")+".":"O Claude não encontrou vagas abertas para este perfil agora. Tente as buscas prontas abaixo.";
+    render();
+  }catch(e){$("stBusca").innerHTML='<span class="err">'+esc(erroClaude(e))+"</span>"}
+  bt.disabled=false;
+}
+
+async function avaliar(){
+  const txt=$("avTexto").value.trim();
+  if(txt.length<80){$("stAv").innerHTML='<span class="err">Cole o anúncio completo.</span>';return}
+  const bt=$("btAvaliar");bt.disabled=true;$("stAv").textContent="Avaliando...";
+  const prompt=`Avalie a compatibilidade desta vaga com o perfil do candidato. Devolva SOMENTE JSON: {"titulo":"","empresa":"","local":"","nota":0,"porque":"uma frase","lacunas":"o que falta ao candidato","aceita_candidato":"sim|não|incerto (aceita quem mora em ${st.perfil.pais||"Brasil"}?)","salario_informado":"","pedida_salarial":"se o anúncio não informar: valor único com moeda, período e regime","base_pedida":"faixa de mercado estimada, dizendo que é estimativa","dicas":["2 ou 3 dicas curtas para a candidatura"]}
+Nota de 0 a 100. Não invente requisitos. Português do Brasil.
+PERFIL: ${JSON.stringify(perfilSemNome())}
+ANÚNCIO:
+${txt.slice(0,20000)}`;
+  try{
+    const a=await st.sample.json(prompt,{modelTier:"default"});
+    a.url=https($("avUrl").value.trim());a.fonte="Avaliada por você";a.id=idDe(a.url||a.titulo+"|"+a.empresa);
+    a.quando=hoje();st.busca=[a,...st.busca.filter(x=>x.id!==a.id)];
+    await salvar("busca",{itens:st.busca,quando:agora()});
+    $("avRes").innerHTML=cartao(a);$("stAv").textContent="Avaliada. A vaga também entrou no ranking acima.";$("avTexto").value="";$("avUrl").value="";
+  }catch(e){$("stAv").innerHTML='<span class="err">'+esc(erroClaude(e))+"</span>"}
+  bt.disabled=false;
+}
+
+/* ---------- acompanhamento ---------- */
+async function guardar(v,status){
+  const atual=st.vagas[v.id];
+  const reg=atual?{...atual}:{titulo:v.titulo||"",empresa:v.empresa||"",url:https(v.url),local:v.local||"",nota:v.nota??"",pedida:v.salario_informado||v.pedida_salarial||"",status:"Nova",data:"",obs:"",hist:[],criada:agora()};
+  if(status&&status!==reg.status){reg.hist=[...(reg.hist||[]),{de:reg.status,para:status,quando:agora()}].slice(-30);reg.status=status;if(status==="Candidatou"&&!reg.data)reg.data=hoje()}
+  st.vagas[v.id]=reg;render();await salvar("lists/vagas/"+v.id,reg);
+}
+async function mudar(id,campo,valor){
+  const reg={...st.vagas[id]};if(!reg)return;
+  if(campo==="status"&&valor!==reg.status){reg.hist=[...(reg.hist||[]),{de:reg.status,para:valor,quando:agora()}].slice(-30);if(valor==="Candidatou"&&!reg.data)reg.data=hoje()}
+  reg[campo]=valor;st.vagas[id]=reg;render();await salvar("lists/vagas/"+id,reg);
+}
+
+/* ---------- render ---------- */
+function faixa(n){return n>=80?"n80":n>=70?"n70":n>=50?"n50":"n0"}
+function cartao(v){
+  const n=Number(v.nota)||0,u=https(v.url),salva=st.vagas[v.id];
+  return `<div class="vg"><div class="vh"><span class="nota ${faixa(n)}" title="Nota de compatibilidade">${n||"–"}</span><div><h3>${esc(v.titulo)}</h3><span class="mut">${esc([v.empresa,v.local,v.modelo,v.fonte].filter(Boolean).join(" · "))}</span></div></div>
+  ${v.porque?`<p>${esc(v.porque)}</p>`:""}${v.lacunas?`<p class="mut">Lacunas: ${esc(v.lacunas)}</p>`:""}
+  ${v.salario_informado?`<p class="ped">Salário: ${esc(v.salario_informado)}</p>`:v.pedida_salarial?`<p class="ped">Pedida salarial: ${esc(v.pedida_salarial)}</p>`:""}
+  ${v.base_pedida?`<p class="mut">${esc(v.base_pedida)}</p>`:""}
+  ${v.aceita_candidato&&v.aceita_candidato!=="sim"?`<p class="err">Aceita quem mora em ${esc(st.perfil?.pais||"Brasil")}? ${esc(v.aceita_candidato)}</p>`:""}
+  ${Array.isArray(v.dicas)&&v.dicas.length?`<ul class="mut">${v.dicas.map(d=>`<li>${esc(d)}</li>`).join("")}</ul>`:""}
+  <div class="acoes">${u?`<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">Abrir vaga</a>`:""}
+  ${salva?`<span class="mut" style="align-self:center">Status: <b>${esc(salva.status)}</b></span>`:`<button class="alt" data-cand="${esc(v.id)}">Me candidatei</button><button class="lin" data-salvar="${esc(v.id)}">Salvar</button>`}</div></div>`;
+}
+function linksProntos(){
+  const p=st.perfil;if(!p)return "";
+  const pais=p.pais||"Brasil",br=/bra[sz]il/i.test(pais);
+  const li=(c,extra)=>"https://www.linkedin.com/jobs/search/?"+new URLSearchParams({keywords:c,location:pais,...(br?{geoId:"106057199"}:{}),f_TPR:"r604800",...extra});
+  return `<h3>Buscas prontas</h3><p class="mut">Vagas da última semana com os cargos do seu perfil. No LinkedIn, clique em "Ativar alerta" para receber as novas por e-mail.</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>Cargo</th><th>LinkedIn remoto</th><th>LinkedIn todos</th><th>Gupy</th></tr></thead><tbody>${(p.cargos_alvo||[]).slice(0,8).map(c=>`<tr><td>${esc(c)}</td><td><a href="${esc(li(c,{f_WT:"2"}))}" target="_blank" rel="noopener">abrir</a></td><td><a href="${esc(li(c,{}))}" target="_blank" rel="noopener">abrir</a></td><td><a href="${esc("https://portal.gupy.io/job-search/term="+encodeURIComponent(c))}" target="_blank" rel="noopener">abrir</a></td></tr>`).join("")}</tbody></table></div>`;
+}
+function liberar(){
+  const ok=!!(st.sample&&st.perfil);
+  $("btAvaliar").disabled=!ok;
+  $("btBuscar").disabled=!(ok&&st.web);
+  $("vagasInfo").textContent=!st.perfil?"Leia o currículo primeiro para liberar a busca.":!st.sample?"Abra esta página dentro do Claude para buscar e avaliar vagas.":st.web?"O Claude procura vagas abertas na web e avalia cada uma contra o seu perfil.":"A busca na web não está disponível na sua conta Claude. Use as buscas prontas abaixo e avalie as vagas que encontrar.";
+}
+function render(){
+  const p=st.perfil;
+  $("perfilBox").innerHTML=p?`<h2>${esc(p.nome||"Seu perfil")}</h2><p>${esc(p.resumo)}</p>
+   <p class="mut">${esc([p.nivel,p.anos_experiencia?p.anos_experiencia+" anos de experiência":"",[p.cidade,p.pais].filter(Boolean).join(", ")].filter(Boolean).join(" · "))}</p>
+   <p class="lbl">Cargos-alvo</p><div class="chips">${(p.cargos_alvo||[]).map(c=>`<span class="chip">${esc(c)}</span>`).join("")}</div>
+   <p class="lbl">Ferramentas</p><div class="chips">${(p.ferramentas||[]).slice(0,16).map(c=>`<span class="chip">${esc(c)}</span>`).join("")}</div>
+   ${p.idiomas?.length?`<p class="mut">Idiomas: ${esc(p.idiomas.join(", "))}</p>`:""}${p.pretensao_referencia?`<p class="ped">Referência salarial: ${esc(p.pretensao_referencia)}</p>`:""}`
+   :`<h2>Seu perfil</h2><p class="mut">O perfil aparece aqui depois que o Claude ler o currículo.</p>`;
+  $("links").innerHTML=linksProntos();
+  const pend=v=>!st.vagas[v.id]||st.vagas[v.id].status==="Nova";
+  const ord=[...st.busca].sort((a,b)=>(Number(b.nota)||0)-(Number(a.nota)||0));
+  const top=ord.filter(v=>(Number(v.nota)||0)>=70&&pend(v)),resto=ord.filter(v=>!top.includes(v));
+  $("topoTit").hidden=$("topoInfo").hidden=!st.busca.length;
+  $("topoTit").textContent=`Melhores apostas (${top.length})`;
+  $("resultados").innerHTML=top.map(cartao).join("")||(st.busca.length?'<p class="mut">Nenhuma vaga nova com nota 70 ou mais. Veja as outras abaixo.</p>':"");
+  $("outrasBox").hidden=!resto.length;$("outrasTit").textContent=`Outras vagas encontradas (${resto.length})`;
+  $("outras").innerHTML=resto.map(cartao).join("");
+  const regs=Object.entries(st.vagas);
+  const q=$("fq").value.toLowerCase(),fs=$("fs").value;
+  const ordem={Entrevista:0,Proposta:0,"Em processo":1,Candidatou:2,Nova:3,Recusada:5,"Sem interesse":5};
+  const vis=regs.filter(([,r])=>(!q||(r.titulo+" "+r.empresa).toLowerCase().includes(q))&&(!fs||r.status===fs)).sort((a,b)=>(ordem[a[1].status]??3)-(ordem[b[1].status]??3)||(b[1].nota||0)-(a[1].nota||0));
+  $("tab").tBodies[0].innerHTML=vis.map(([id,r])=>`<tr class="${esc(String(r.status).replace(/ /g,"-"))}"><td>${https(r.url)?`<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.titulo)}</a>`:esc(r.titulo)}</td><td>${esc(r.empresa)}</td>
+   <td><select data-id="${esc(id)}" data-c="status" aria-label="Status">${STATUS.map(s=>`<option${s===r.status?" selected":""}>${s}</option>`).join("")}</select></td>
+   <td><input type="date" data-id="${esc(id)}" data-c="data" value="${esc(r.data)}" aria-label="Data da candidatura"></td>
+   <td><input data-id="${esc(id)}" data-c="obs" value="${esc(r.obs)}" placeholder="anotação" aria-label="Anotação"></td><td>${esc(r.nota)}</td>
+   <td><button class="lin" data-del="${esc(id)}" aria-label="Remover">Remover</button></td></tr>`).join("");
+  $("vazio").hidden=regs.length>0;
+  const cont={};STATUS.forEach(s=>cont[s]=0);regs.forEach(([,r])=>cont[r.status]=(cont[r.status]||0)+1);
+  $("kp").innerHTML=[["Salvas",regs.length],...STATUS.filter(s=>s!=="Nova").map(s=>[s,cont[s]])].map(([s,n])=>`<div><b>${n}</b>${s}</div>`).join("");
+  const dias=n=>regs.filter(([,r])=>r.data&&(Date.now()-new Date(r.data+"T12:00"))/864e5<=n).length;
+  $("ritmo").textContent=regs.length?`Candidaturas nos últimos 7 dias: ${dias(7)} · nos últimos 30 dias: ${dias(30)}`:"";
+  const hs=regs.flatMap(([,r])=>(r.hist||[]).map(x=>({...x,titulo:r.titulo,empresa:r.empresa}))).sort((a,b)=>a.quando<b.quando?1:-1).slice(0,25);
+  $("hist").innerHTML=hs.map(x=>`<li>${esc(x.quando)}: ${esc(x.titulo)}${x.empresa?" ("+esc(x.empresa)+")":""}, ${esc(x.de)} → <b>${esc(x.para)}</b></li>`).join("")||"<li>Nenhuma mudança registrada ainda.</li>";
+  liberar();
+}
+
+/* ---------- eventos ---------- */
+$("fs").innerHTML+=STATUS.map(s=>`<option>${s}</option>`).join("");
+$("arq").addEventListener("change",e=>usarArquivo(e.target.files[0]));
+const dz=$("drop");
+dz.addEventListener("dragover",e=>{e.preventDefault();dz.classList.add("on")});
+dz.addEventListener("dragleave",()=>dz.classList.remove("on"));
+dz.addEventListener("drop",e=>{e.preventDefault();dz.classList.remove("on");usarArquivo(e.dataTransfer.files[0])});
+$("btPerfil").addEventListener("click",lerPerfil);
+$("btBuscar").addEventListener("click",buscar);
+$("btAvaliar").addEventListener("click",avaliar);
+$("fq").addEventListener("input",render);$("fs").addEventListener("change",render);
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  const pick=id=>st.busca.find(v=>v.id===id);
+  if(b.dataset.salvar){const v=pick(b.dataset.salvar);if(v){guardar(v,null);if(b.closest("#avRes"))$("avRes").innerHTML=cartao(v)}}
+  else if(b.dataset.cand){const v=pick(b.dataset.cand);if(v){guardar(v,"Candidatou");if(b.closest("#avRes"))$("avRes").innerHTML=cartao(v)}}
+  else if(b.dataset.del){const id=b.dataset.del;delete st.vagas[id];render();apagar("lists/vagas/"+id)}
+});
+$("tab").addEventListener("change",e=>{const el=e.target;if(el.dataset.id)mudar(el.dataset.id,el.dataset.c,el.value)});
+$("btNova").addEventListener("click",()=>{
+  const t=$("nvTitulo").value.trim();if(!t)return;
+  const v={titulo:t,empresa:$("nvEmpresa").value.trim(),url:https($("nvUrl").value.trim())};v.id=idDe(v.url||v.titulo+"|"+v.empresa);
+  guardar(v,null);["nvTitulo","nvEmpresa","nvUrl"].forEach(i=>$(i).value="");
+});
+addEventListener("claude:export",e=>e.detail.setRows("#tab",Object.values(st.vagas).map(r=>({Vaga:r.titulo,Empresa:r.empresa,Link:r.url,Status:r.status,"Candidatou em":r.data,"Anotação":r.obs,Nota:String(r.nota??"")}))));
+iniciar();
+}
+</script>
+</body>
+</html>

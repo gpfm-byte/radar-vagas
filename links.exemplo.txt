@@ -1,0 +1,4 @@
+# Cole aqui links de vagas de qualquer site, um por linha (LinkedIn, Gupy, Greenhouse, Lever, Ashby, Workable...).
+# Renomeie este arquivo para links.txt. Linhas com # são ignoradas.
+# https://www.linkedin.com/jobs/view/1234567890/
+# https://empresa.gupy.io/jobs/1234567

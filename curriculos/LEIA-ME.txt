@@ -1,0 +1,8 @@
+Coloque aqui os currículos (PDF, DOCX ou TXT).
+
+- Um arquivo solto = um candidato.
+- Uma subpasta = um candidato com várias versões do currículo
+  (ex.: curriculos/gustavo/curriculo.pdf, curriculo_EN.pdf, curriculo_ES.pdf).
+  O perfil sai da versão modificada por último; nomes com _EN ou _ES viram as versões em inglês e espanhol.
+
+Esta pasta não vai para o GitHub (dados pessoais).
